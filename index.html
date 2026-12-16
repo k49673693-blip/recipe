@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>マイ レシピノート</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+  <meta name="theme-color" content="#d9534f">
+</head>
+<body>
+  <div class="container">
+    <h1>🍳 マイ レシピノート</h1>
+
+    <!-- レシピ入力・編集フォーム -->
+    <section class="form-section">
+      <h2 id="form-title">新規レシピ追加</h2>
+      <form id="recipe-form">
+        <input type="hidden" id="recipe-id">
+
+        <input type="text" id="title" placeholder="料理名 (例: 特製カレー)" required>
+        
+        <!-- 【追加】人数・分量入力欄 -->
+        <input type="text" id="recipeYield" placeholder="人数・分量 (例: 2人分)">
+
+        <select id="category" required>
+          <option value="">ジャンルを選択</option>
+          <option value="和食">和食</option>
+          <option value="洋食">洋食</option>
+          <option value="中華">中華</option>
+          <option value="パン">パン</option>
+          <option value="お菓子">お菓子</option>
+          <option value="その他">その他</option>
+        </select>
+
+        <!-- 食材入力エリア -->
+        <div class="field-container">
+          <label><strong>食材リスト</strong></label>
+          <div id="ingredients-list"></div>
+          <button type="button" id="add-ingredient-btn" class="btn-secondary">+ 食材を追加</button>
+        </div>
+
+        <!-- 作り方（手順番号）エリア -->
+        <div class="field-container">
+          <label><strong>作り方の手順</strong></label>
+          <div id="steps-list"></div>
+          <button type="button" id="add-step-btn" class="btn-secondary">+ 手順を追加</button>
+        </div>
+
+        <!-- 画像ファイルアップロード -->
+        <div class="field-container">
+          <label for="image-file"><strong>レシピ画像 (JPG / PNGなど)</strong></label>
+          <input type="file" id="image-file" accept="image/jpeg,image/png,image/webp">
+          <div id="image-preview-container" class="image-preview-container" style="display: none;">
+            <img id="image-preview" src="" alt="プレビュー">
+            <button type="button" id="remove-image-btn" class="btn-danger-sm">画像を削除</button>
+          </div>
+        </div>
+
+        <textarea id="memo" placeholder="メモ・コツなど (任意)" rows="2"></textarea>
+
+        <div class="form-buttons">
+          <button type="submit" id="submit-btn">レシピを保存</button>
+          <button type="button" id="cancel-btn" style="display: none; background-color: #888;">キャンセル</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 検索エリア -->
+    <section class="search-section">
+      <h2>レシピを探す</h2>
+      <div class="search-controls">
+        <input type="text" id="search-keyword" placeholder="料理名で検索...">
+        <select id="filter-category">
+          <option value="all">すべてのジャンル</option>
+          <option value="和食">和食</option>
+          <option value="洋食">洋食</option>
+          <option value="中華">中華</option>
+          <option value="パン">パン</option>
+          <option value="お菓子">お菓子</option>
+          <option value="その他">その他</option>
+        </select>
+      </div>
+
+      <!-- 複数食材での絞り込み機能 -->
+      <div class="ingredient-search-container">
+        <label><strong>使う食材で絞り込み (複数入力可)</strong></label>
+        <div class="ingredient-search-input-group">
+          <input type="text" id="ingredient-search-input" placeholder="食材名を入力 (例: 玉ねぎ)">
+          <button type="button" id="add-ingredient-filter-btn" class="btn-secondary">+ 追加</button>
+        </div>
+        <div id="ingredient-tags" class="ingredient-tags-list"></div>
+      </div>
+    </section>
+
+    <!-- レシピ一覧表示 -->
+    <section class="list-section">
+      <div id="recipe-list" class="recipe-grid"></div>
+    </section>
+  </div>
+
+<!-- レシピ全画面表示モーダル -->
+  <div id="recipe-modal" class="fullscreen-modal">
+    <div class="fullscreen-modal-content">
+      <button class="fullscreen-close-btn" id="modal-close" type="button">&times; 閉じる</button>
+      <div class="fullscreen-hero" id="modal-hero-container">
+        <img id="modal-image" src="" alt="レシピ画像">
+        <div class="fullscreen-hero-text">
+          <span id="modal-category" class="badge"></span>
+          <h1 id="modal-title"></h1>
+        </div>
+      </div>
+      <div class="fullscreen-body">
+        <div class="fullscreen-section">
+          <!-- 【変更】人数・分量(modal-yield)を表示するタグを追加 -->
+          <h3>材料 <span id="modal-yield" class="modal-yield-text"></span></h3>
+          <ul id="modal-ingredients" class="modal-ingredients-list"></ul>
+        </div>
+        <div class="fullscreen-section">
+          <h3>作り方</h3>
+          <ol id="modal-steps" class="modal-steps-list"></ol>
+        </div>
+        <div class="fullscreen-section" id="modal-memo-container">
+          <h3>メモ・コツ</h3>
+          <p id="modal-memo" class="modal-memo-text"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <script src="app.js"></script>
+</body>
+</html>
