@@ -611,4 +611,53 @@ document.addEventListener('DOMContentLoaded', () => {
 
       recipeListContainer.appendChild(card);
     });
+        // -------------------------------------------------------------
+  // 外部(ブックマークレット)からのデータ受信用処理
+  // -------------------------------------------------------------
+  async function checkExternalImport() {
+    const params = new URLSearchParams(window.location.search);
+    const rawData = params.get('import_data');
+
+    if (rawData) {
+      try {
+        const data = JSON.parse(decodeURIComponent(rawData));
+        
+        // 1. フォームへデータを渡して初期化
+        loadRecipeToForm({
+          title: data.title || '',
+          recipeYield: data.recipeYield || '',
+          category: '',
+          ingredients: (data.ingredients && data.ingredients.length > 0) ? data.ingredients : [],
+          steps: [],
+          image: '',
+          memo: data.url ? `参照元URL: ${data.url}` : ''
+        });
+
+        // 2. 人数・分量の入力欄（recipeYield）にも明示的に値を反映
+        const recipeYieldInput = document.getElementById('recipeYield');
+        if (recipeYieldInput) {
+          recipeYieldInput.value = data.recipeYield || '';
+        }
+
+        // 3. 画像の自動圧縮とプレビュー表示
+        if (data.imageUrl) {
+          currentImageData = await compressImage(data.imageUrl);
+          if (imagePreview) imagePreview.src = currentImageData;
+          if (imagePreviewContainer) imagePreviewContainer.style.display = 'flex';
+        }
+
+        showForm();
+
+        window.history.replaceState({}, document.title, window.location.pathname);
+        alert('レシピ情報を自動入力しました！');
+      } catch (e) {
+        console.error('取り込み失敗:', e);
+      }
+    }
   }
+
+  resetForm();
+  renderRecipes();
+  checkExternalImport();
+});
+  
